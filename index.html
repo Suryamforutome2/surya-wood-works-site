@@ -19,7 +19,7 @@
       --border: rgba(46, 40, 36, 0.14);
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -404,6 +404,33 @@
       border-radius: 50%;
       border: 1px solid rgba(46, 40, 36, 0.25);
       flex-shrink: 0;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .photo-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--sand-deep);
+      color: var(--espresso);
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .photo-btn:hover {
+      border-color: var(--terracotta);
+      color: var(--terracotta);
+      background: var(--white);
     }
 
     .finish-meta {
@@ -797,8 +824,8 @@
           <h2>Modular Kitchen, Living Room &amp; Bedroom Finishes</h2>
         </div>
         <p>
-          Filter sample layouts by room and click any hex swatch to copy its code and attach it to
-          your quotation inquiry.
+          Filter sample layouts by room, assign a custom photo to any card manually, or click a hex
+          swatch to copy its code.
         </p>
       </div>
 
@@ -811,6 +838,8 @@
         </div>
         <span class="filter-count" id="filterCount">Showing 6 of 6 finishes</span>
       </div>
+
+      <input type="file" id="manualPhotoInput" accept="image/*" hidden />
 
       <div class="grid-3" id="finishGrid">
         <article class="card" data-room="kitchen">
@@ -832,6 +861,10 @@
               <button class="swatch-btn" type="button" data-hex="#2E2824" data-label="Espresso Charcoal">
                 <span class="swatch-dot" style="background:#2E2824;"></span>#2E2824
               </button>
+            </div>
+            <div class="card-actions">
+              <button class="photo-btn" type="button" data-action="upload">Add Kitchen Photo</button>
+              <button class="photo-btn" type="button" data-action="url">Set Photo URL</button>
             </div>
             <div class="finish-meta">Finish: Matte WPC + Warm Sand Quartz</div>
           </div>
@@ -857,6 +890,10 @@
                 <span class="swatch-dot" style="background:#A85A48;"></span>#A85A48
               </button>
             </div>
+            <div class="card-actions">
+              <button class="photo-btn" type="button" data-action="upload">Add Kitchen Photo</button>
+              <button class="photo-btn" type="button" data-action="url">Set Photo URL</button>
+            </div>
             <div class="finish-meta">Finish: Espresso Charcoal + Gloss PVC</div>
           </div>
         </article>
@@ -880,6 +917,10 @@
               <button class="swatch-btn" type="button" data-hex="#8C6239" data-label="Teak Grain">
                 <span class="swatch-dot" style="background:#8C6239;"></span>#8C6239
               </button>
+            </div>
+            <div class="card-actions">
+              <button class="photo-btn" type="button" data-action="upload">Add Living Photo</button>
+              <button class="photo-btn" type="button" data-action="url">Set Photo URL</button>
             </div>
             <div class="finish-meta">Finish: Teak Flutes + Terracotta Accents</div>
           </div>
@@ -905,6 +946,10 @@
                 <span class="swatch-dot" style="background:#6E4E37;"></span>#6E4E37
               </button>
             </div>
+            <div class="card-actions">
+              <button class="photo-btn" type="button" data-action="upload">Add Living Photo</button>
+              <button class="photo-btn" type="button" data-action="url">Set Photo URL</button>
+            </div>
             <div class="finish-meta">Finish: Warm Sand Plaster + Walnut Trim</div>
           </div>
         </article>
@@ -929,6 +974,10 @@
                 <span class="swatch-dot" style="background:#8C6239;"></span>#8C6239
               </button>
             </div>
+            <div class="card-actions">
+              <button class="photo-btn" type="button" data-action="upload">Add Bedroom Photo</button>
+              <button class="photo-btn" type="button" data-action="url">Set Photo URL</button>
+            </div>
             <div class="finish-meta">Finish: Suede Laminate + Wood Grain</div>
           </div>
         </article>
@@ -952,6 +1001,10 @@
               <button class="swatch-btn" type="button" data-hex="#2E2824" data-label="Espresso Charcoal">
                 <span class="swatch-dot" style="background:#2E2824;"></span>#2E2824
               </button>
+            </div>
+            <div class="card-actions">
+              <button class="photo-btn" type="button" data-action="upload">Add Bedroom Photo</button>
+              <button class="photo-btn" type="button" data-action="url">Set Photo URL</button>
             </div>
             <div class="finish-meta">Finish: Clay Linen + Matte Charcoal</div>
           </div>
@@ -1190,6 +1243,42 @@
         });
       });
 
+      const manualPhotoInput = document.getElementById('manualPhotoInput');
+      const swatchToast = document.getElementById('swatchToast');
+      let pendingCardImg = null;
+      let pendingCategory = '';
+
+      document.querySelectorAll('.photo-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.card');
+          const img = card.querySelector('img');
+          const category = card.dataset.room;
+          const action = btn.dataset.action;
+
+          if (action === 'upload') {
+            pendingCardImg = img;
+            pendingCategory = category;
+            manualPhotoInput.value = '';
+            manualPhotoInput.click();
+          } else if (action === 'url') {
+            const entered = window.prompt(`Enter image URL or relative path for ${category}:`);
+            if (entered && entered.trim()) {
+              img.src = entered.trim();
+              swatchToast.textContent = `Updated ${category} card photo.`;
+            }
+          }
+        });
+      });
+
+      manualPhotoInput.addEventListener('change', () => {
+        const file = manualPhotoInput.files && manualPhotoInput.files[0];
+        if (!file || !pendingCardImg) return;
+        const objectUrl = URL.createObjectURL(file);
+        pendingCardImg.src = objectUrl;
+        swatchToast.textContent = `Previewing "${file.name}" in ${pendingCategory} (save to GitHub assets/ to make permanent).`;
+        pendingCardImg = null;
+      });
+
       const compareButtons = document.querySelectorAll('.compare-btn');
       const cmpZones = document.getElementById('cmpZones');
       const cmpHold = document.getElementById('cmpHold');
@@ -1228,7 +1317,6 @@
       const copyMessageBtn = document.getElementById('copyMessageBtn');
       const statusEl = document.getElementById('quoteStatus');
       const swatchButtons = document.querySelectorAll('.swatch-btn');
-      const swatchToast = document.getElementById('swatchToast');
       const selectedSwatchLabel = document.getElementById('selectedSwatchLabel');
 
       let activeSwatch = null;
