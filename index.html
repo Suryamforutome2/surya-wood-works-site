@@ -360,6 +360,7 @@
       aspect-ratio: 4 / 3;
       object-fit: cover;
       display: block;
+      cursor: zoom-in;
     }
 
     .card-body {
@@ -496,6 +497,11 @@
       cursor: pointer;
     }
 
+    .modal-close:hover {
+      border-color: var(--espresso);
+      background: var(--white);
+    }
+
     .modal-body {
       padding: 24px;
       display: grid;
@@ -521,12 +527,24 @@
     }
 
     .modal-tile {
+      appearance: none;
+      text-align: left;
+      padding: 0;
       background: var(--white);
       border: 1px solid var(--border);
       border-radius: 8px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      cursor: pointer;
+      color: inherit;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .modal-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--terracotta);
+      box-shadow: 0 10px 24px rgba(46, 40, 36, 0.12);
     }
 
     .modal-tile img {
@@ -543,6 +561,231 @@
       display: flex;
       justify-content: space-between;
       gap: 8px;
+      width: 100%;
+    }
+
+    /* Lightbox Zoom Modal + Category Carousel */
+    dialog.lightbox-modal {
+      margin: auto;
+      width: min(1040px, calc(100vw - 24px));
+      max-height: calc(100vh - 24px);
+      border: 1px solid rgba(243, 238, 232, 0.18);
+      border-radius: 14px;
+      background: #1B1715;
+      color: var(--sand);
+      padding: 0;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    dialog.lightbox-modal::backdrop {
+      background: rgba(18, 15, 13, 0.84);
+      backdrop-filter: blur(5px);
+    }
+
+    .lightbox-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 20px;
+      background: rgba(46, 40, 36, 0.92);
+      border-bottom: 1px solid rgba(243, 238, 232, 0.14);
+    }
+
+    .lightbox-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lightbox-badge {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(168, 90, 72, 0.25);
+      color: #F3C4B8;
+      border: 1px solid rgba(168, 90, 72, 0.5);
+    }
+
+    .lightbox-title {
+      font-family: 'Noto Serif', Georgia, serif;
+      font-size: 1.05rem;
+      color: var(--sand);
+    }
+
+    .lightbox-counter {
+      font-size: 0.84rem;
+      color: rgba(243, 238, 232, 0.75);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lightbox-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lb-btn {
+      appearance: none;
+      border: 1px solid rgba(243, 238, 232, 0.24);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--sand);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .lb-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(243, 238, 232, 0.45);
+    }
+
+    .lb-btn[aria-pressed="true"] {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      color: var(--white);
+    }
+
+    .lightbox-stage {
+      position: relative;
+      display: grid;
+      grid-template-columns: 56px 1fr 56px;
+      align-items: center;
+      gap: 8px;
+      padding: 16px;
+      background: #14110F;
+      min-height: 360px;
+      max-height: 62vh;
+    }
+
+    .carousel-arrow {
+      appearance: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid rgba(243, 238, 232, 0.24);
+      background: rgba(46, 40, 36, 0.86);
+      color: var(--sand);
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      z-index: 2;
+    }
+
+    .carousel-arrow:hover {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+    }
+
+    .lightbox-viewport {
+      width: 100%;
+      height: 54vh;
+      min-height: 300px;
+      overflow: auto;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: #0E0C0B;
+    }
+
+    .lightbox-viewport img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+      transform-origin: center center;
+      transition: transform 0.22s ease;
+      cursor: zoom-in;
+    }
+
+    .lightbox-viewport.is-zoomed img {
+      cursor: zoom-out;
+    }
+
+    .lightbox-footer {
+      padding: 14px 20px 18px;
+      background: var(--espresso);
+      border-top: 1px solid rgba(243, 238, 232, 0.14);
+      display: grid;
+      gap: 14px;
+    }
+
+    .lightbox-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .lightbox-cats {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .lb-cat-btn {
+      appearance: none;
+      border: 1px solid rgba(243, 238, 232, 0.22);
+      background: transparent;
+      color: rgba(243, 238, 232, 0.85);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .lb-cat-btn[aria-pressed="true"] {
+      background: var(--sand);
+      color: var(--espresso);
+      border-color: var(--sand);
+    }
+
+    .lightbox-thumbs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .lb-thumb {
+      appearance: none;
+      flex: 0 0 84px;
+      height: 60px;
+      padding: 0;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      background: #0E0C0B;
+      cursor: pointer;
+      opacity: 0.65;
+      transition: opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    .lb-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .lb-thumb[aria-current="true"] {
+      opacity: 1;
+      border-color: #E3A798;
     }
 
     /* Materials & Planning */
@@ -868,6 +1111,15 @@
       .compare-grid {
         grid-template-columns: 1fr;
       }
+      .lightbox-stage {
+        grid-template-columns: 40px 1fr 40px;
+        padding: 10px;
+      }
+      .carousel-arrow {
+        width: 36px;
+        height: 36px;
+        font-size: 1.15rem;
+      }
     }
   </style>
 </head>
@@ -919,7 +1171,7 @@
           <h2>Modular Kitchen, Living Room &amp; Bedroom Finishes</h2>
         </div>
         <p>
-          Filter sample layouts by room or open the gallery to view room models.
+          Filter sample layouts by room, click any photo to zoom, or open the gallery to view room models.
         </p>
       </div>
 
@@ -941,6 +1193,9 @@
           <img
             src="./assets/kitchen-common.jpg"
             alt="Modular kitchen showcase from Surya Wood Works gallery"
+            data-lightbox-src="./assets/kitchen-common.jpg"
+            data-lightbox-label="Modular Kitchen Setup"
+            data-lightbox-cat="kitchen"
           />
           <div class="card-body">
             <span class="tag">Kitchen</span>
@@ -965,6 +1220,9 @@
           <img
             src="./assets/living-common.jpg"
             alt="Living room joinery showcase from Surya Wood Works gallery"
+            data-lightbox-src="./assets/living-common.jpg"
+            data-lightbox-label="Living Room & Partition Setup"
+            data-lightbox-cat="living-room"
           />
           <div class="card-body">
             <span class="tag">Living Room</span>
@@ -989,6 +1247,9 @@
           <img
             src="./assets/bedroom-common.jpg"
             alt="Bedroom wardrobe showcase from Surya Wood Works gallery"
+            data-lightbox-src="./assets/bedroom-common.jpg"
+            data-lightbox-label="Bedroom Wardrobe & Loft Setup"
+            data-lightbox-cat="bedroom"
           />
           <div class="card-body">
             <span class="tag">Bedroom</span>
@@ -1027,6 +1288,49 @@
           <span class="modal-status" id="galleryStatus">Loading from GitHub…</span>
         </div>
         <div class="modal-grid" id="modalGalleryGrid"></div>
+      </div>
+    </dialog>
+
+    <dialog class="lightbox-modal" id="lightboxModal" aria-labelledby="lightboxTitle">
+      <div class="lightbox-top">
+        <div class="lightbox-title-group">
+          <span class="lightbox-badge" id="lightboxCategoryBadge">kitchen</span>
+          <h3 class="lightbox-title" id="lightboxTitle">Photo Preview</h3>
+          <span class="lightbox-counter" id="lightboxCounter">1 / 1</span>
+        </div>
+        <div class="lightbox-controls">
+          <button class="lb-btn" type="button" id="zoomCycleBtn" aria-pressed="false">Zoom: 1×</button>
+          <button class="lb-btn" type="button" id="closeLightboxBtn">Close (Esc)</button>
+        </div>
+      </div>
+
+      <div class="lightbox-stage">
+        <button class="carousel-arrow" type="button" id="prevSlideBtn" aria-label="Previous photo in category">&#8249;</button>
+        <div class="lightbox-viewport" id="lightboxViewport">
+          <img id="lightboxImg" src="" alt="" />
+        </div>
+        <button class="carousel-arrow" type="button" id="nextSlideBtn" aria-label="Next photo in category">&#8250;</button>
+      </div>
+
+      <div class="lightbox-footer">
+        <div class="lightbox-bar">
+          <div class="lightbox-cats" role="tablist" aria-label="Carousel categories">
+            <button class="lb-cat-btn" type="button" data-lb-cat="all" aria-pressed="true">All</button>
+            <button class="lb-cat-btn" type="button" data-lb-cat="kitchen" aria-pressed="false">Kitchen</button>
+            <button class="lb-cat-btn" type="button" data-lb-cat="living-room" aria-pressed="false">Living Room</button>
+            <button class="lb-cat-btn" type="button" data-lb-cat="bedroom" aria-pressed="false">Bedroom</button>
+          </div>
+          <a
+            class="btn-whatsapp"
+            id="lightboxWhatsappBtn"
+            href="https://wa.me/919629530269"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Inquire on WhatsApp
+          </a>
+        </div>
+        <div class="lightbox-thumbs" id="lightboxThumbs" aria-label="Category thumbnails"></div>
       </div>
     </dialog>
 
@@ -1228,7 +1532,7 @@
 
   <footer>
     <span>Surya Wood Works &amp; Interior Designs</span>
-    <span>Static showcase template · GitHub Contents API gallery</span>
+    <span>Static showcase template · GitHub Contents API gallery + Lightbox</span>
   </footer>
 
   <script>
@@ -1305,6 +1609,7 @@
         }
       }
 
+      /* Room Card Filters */
       const buttons = document.querySelectorAll('.filter-btn[data-filter]');
       const cards = document.querySelectorAll('#finishGrid .card');
       const countEl = document.getElementById('filterCount');
@@ -1313,10 +1618,7 @@
       buttons.forEach((btn) => {
         btn.addEventListener('click', () => {
           const filter = btn.dataset.filter;
-
-          buttons.forEach((b) => {
-            b.setAttribute('aria-pressed', String(b === btn));
-          });
+          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
 
           let visible = 0;
           cards.forEach((card) => {
@@ -1324,44 +1626,56 @@
             card.classList.toggle('is-hidden', !match);
             if (match) visible += 1;
           });
-
           countEl.textContent = `Showing ${visible} of ${total} spaces`;
         });
       });
 
+      /* GitHub Gallery Modal */
       const galleryModal = document.getElementById('galleryModal');
       const openGalleryBtn = document.getElementById('openGalleryBtn');
       const closeGalleryBtn = document.getElementById('closeGalleryBtn');
       const modalGrid = document.getElementById('modalGalleryGrid');
       const galleryTabs = document.querySelectorAll('[data-gallery-cat]');
       let activeGalleryCat = 'all';
+      let visibleGalleryItems = [];
+
+      function getItemsForCategory(category) {
+        return category === 'all'
+          ? GITHUB_GALLERY
+          : GITHUB_GALLERY.filter((item) => item.category === category || item.category === 'all');
+      }
 
       function renderGallery(category) {
         activeGalleryCat = category;
-        const items = category === 'all'
-          ? GITHUB_GALLERY
-          : GITHUB_GALLERY.filter((item) => item.category === category || item.category === 'all');
+        visibleGalleryItems = getItemsForCategory(category);
 
-        if (items.length === 0) {
+        if (visibleGalleryItems.length === 0) {
           modalGrid.innerHTML = `<p style="color: var(--ink-muted);">No images found for "${category}" yet.</p>`;
           return;
         }
 
-        modalGrid.innerHTML = items.map((item) => `
-          <div class="modal-tile">
+        modalGrid.innerHTML = visibleGalleryItems.map((item, idx) => `
+          <button class="modal-tile" type="button" data-tile-index="${idx}" title="Open in lightbox">
             <img src="${item.src}" alt="${item.label}" loading="lazy" />
             <div class="modal-tile-meta">
               <span>${item.label}</span>
               <span>${item.category}</span>
             </div>
-          </div>
+          </button>
         `).join('');
       }
 
+      modalGrid.addEventListener('click', (event) => {
+        const tile = event.target.closest('.modal-tile');
+        if (!tile) return;
+        const idx = Number(tile.dataset.tileIndex);
+        const selected = visibleGalleryItems[idx];
+        if (!selected) return;
+        openLightbox(activeGalleryCat, selected.src);
+      });
+
       openGalleryBtn.addEventListener('click', async () => {
-        galleryTabs.forEach((tab) => {
-          tab.setAttribute('aria-pressed', String(tab.dataset.galleryCat === 'all'));
-        });
+        galleryTabs.forEach((tab) => tab.setAttribute('aria-pressed', String(tab.dataset.galleryCat === 'all')));
         renderGallery('all');
         if (typeof galleryModal.showModal === 'function') {
           galleryModal.showModal();
@@ -1382,6 +1696,155 @@
         });
       });
 
+      /* Lightbox Zoom Modal + Category Carousel */
+      const lightboxModal = document.getElementById('lightboxModal');
+      const lightboxBadge = document.getElementById('lightboxCategoryBadge');
+      const lightboxTitle = document.getElementById('lightboxTitle');
+      const lightboxCounter = document.getElementById('lightboxCounter');
+      const lightboxViewport = document.getElementById('lightboxViewport');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxThumbs = document.getElementById('lightboxThumbs');
+      const lightboxWhatsappBtn = document.getElementById('lightboxWhatsappBtn');
+      const zoomCycleBtn = document.getElementById('zoomCycleBtn');
+      const closeLightboxBtn = document.getElementById('closeLightboxBtn');
+      const prevSlideBtn = document.getElementById('prevSlideBtn');
+      const nextSlideBtn = document.getElementById('nextSlideBtn');
+      const lbCatButtons = document.querySelectorAll('[data-lb-cat]');
+
+      const ZOOM_LEVELS = [1, 1.75, 2.4];
+      let zoomIndex = 0;
+      let lbCategory = 'all';
+      let lbItems = [];
+      let lbIndex = 0;
+
+      function applyZoom() {
+        const scale = ZOOM_LEVELS[zoomIndex];
+        lightboxImg.style.transform = `scale(${scale})`;
+        lightboxViewport.classList.toggle('is-zoomed', scale > 1);
+        zoomCycleBtn.setAttribute('aria-pressed', String(scale > 1));
+        zoomCycleBtn.textContent = `Zoom: ${scale}×`;
+        if (scale === 1) {
+          lightboxViewport.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+        }
+      }
+
+      function buildLightboxWhatsAppUrl(item) {
+        const clientName = document.getElementById('clientName').value.trim();
+        const cityArea = document.getElementById('cityArea').value.trim();
+        const lines = [
+          'Hello Surya Wood Works, I would like a quotation for this gallery design:',
+          `Design: ${item.label}`,
+          `Category: ${item.category}`,
+          `Image: ${item.src}`
+        ];
+        if (clientName) lines.push(`Name: ${clientName}`);
+        if (cityArea) lines.push(`Location: ${cityArea}`);
+        return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+      }
+
+      function renderLightboxSlide() {
+        if (!lbItems.length) return;
+        const item = lbItems[lbIndex];
+
+        zoomIndex = 0;
+        applyZoom();
+
+        lightboxBadge.textContent = item.category;
+        lightboxTitle.textContent = item.label;
+        lightboxCounter.textContent = `${lbIndex + 1} / ${lbItems.length}`;
+        lightboxImg.src = item.src;
+        lightboxImg.alt = item.label;
+        lightboxWhatsappBtn.href = buildLightboxWhatsAppUrl(item);
+
+        lightboxThumbs.innerHTML = lbItems.map((entry, idx) => `
+          <button
+            class="lb-thumb"
+            type="button"
+            data-thumb-index="${idx}"
+            aria-current="${idx === lbIndex ? 'true' : 'false'}"
+            title="${entry.label}"
+          >
+            <img src="${entry.src}" alt="${entry.label}" loading="lazy" />
+          </button>
+        `).join('');
+
+        const activeThumb = lightboxThumbs.querySelector('[aria-current="true"]');
+        if (activeThumb) {
+          activeThumb.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      }
+
+      function setLightboxCategory(category, preferredSrc) {
+        lbCategory = category;
+        lbCatButtons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.lbCat === category)));
+
+        const pool = getItemsForCategory(category);
+        lbItems = pool.length ? pool : [...GITHUB_GALLERY];
+
+        const foundIdx = preferredSrc ? lbItems.findIndex((x) => x.src === preferredSrc) : -1;
+        lbIndex = foundIdx >= 0 ? foundIdx : 0;
+        renderLightboxSlide();
+      }
+
+      function openLightbox(category, src) {
+        setLightboxCategory(category || 'all', src);
+        if (typeof lightboxModal.showModal === 'function' && !lightboxModal.open) {
+          lightboxModal.showModal();
+        }
+      }
+
+      function stepSlide(delta) {
+        if (!lbItems.length) return;
+        lbIndex = (lbIndex + delta + lbItems.length) % lbItems.length;
+        renderLightboxSlide();
+      }
+
+      prevSlideBtn.addEventListener('click', () => stepSlide(-1));
+      nextSlideBtn.addEventListener('click', () => stepSlide(1));
+
+      zoomCycleBtn.addEventListener('click', () => {
+        zoomIndex = (zoomIndex + 1) % ZOOM_LEVELS.length;
+        applyZoom();
+      });
+
+      lightboxImg.addEventListener('click', () => {
+        zoomIndex = zoomIndex === 0 ? 1 : 0;
+        applyZoom();
+      });
+
+      lbCatButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setLightboxCategory(btn.dataset.lbCat, lbItems[lbIndex]?.src);
+        });
+      });
+
+      lightboxThumbs.addEventListener('click', (event) => {
+        const thumb = event.target.closest('.lb-thumb');
+        if (!thumb) return;
+        lbIndex = Number(thumb.dataset.thumbIndex);
+        renderLightboxSlide();
+      });
+
+      closeLightboxBtn.addEventListener('click', () => lightboxModal.close());
+
+      lightboxModal.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft') {
+          event.preventDefault();
+          stepSlide(-1);
+        } else if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          stepSlide(1);
+        }
+      });
+
+      /* Clickable sample cards on main page */
+      document.querySelectorAll('#finishGrid img[data-lightbox-src]').forEach((img) => {
+        img.addEventListener('click', () => {
+          openLightbox(img.dataset.lightboxCat, img.dataset.lightboxSrc);
+        });
+      });
+
+      /* WPC vs PVC Comparison */
       const compareButtons = document.querySelectorAll('.compare-btn');
       const cmpZones = document.getElementById('cmpZones');
       const cmpHold = document.getElementById('cmpHold');
@@ -1405,6 +1868,7 @@
         }
       };
 
+      /* Quotation Form & WhatsApp Builder */
       const quoteForm = document.getElementById('quoteForm');
       const nameInput = document.getElementById('clientName');
       const phoneInput = document.getElementById('clientPhone');
@@ -1463,6 +1927,9 @@
         const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
         whatsappLink.href = url;
         previewEl.textContent = message;
+        if (lbItems[lbIndex]) {
+          lightboxWhatsappBtn.href = buildLightboxWhatsAppUrl(lbItems[lbIndex]);
+        }
         return { message, url };
       }
 
