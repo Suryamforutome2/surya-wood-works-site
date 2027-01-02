@@ -506,6 +506,12 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .modal-status {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
     }
 
     .modal-grid {
@@ -935,7 +941,7 @@
         <article class="card" data-room="kitchen">
           <img
             src="./assets/kitchen-common.jpg"
-            alt="Modular kitchen showcase from Surya Wood Works GitHub gallery"
+            alt="Modular kitchen showcase from Surya Wood Works gallery"
           />
           <div class="card-body">
             <span class="tag">Kitchen</span>
@@ -959,7 +965,7 @@
         <article class="card" data-room="living-room">
           <img
             src="./assets/living-common.jpg"
-            alt="Living room joinery showcase from Surya Wood Works GitHub gallery"
+            alt="Living room joinery showcase from Surya Wood Works gallery"
           />
           <div class="card-body">
             <span class="tag">Living Room</span>
@@ -983,7 +989,7 @@
         <article class="card" data-room="bedroom">
           <img
             src="./assets/bedroom-common.jpg"
-            alt="Bedroom wardrobe showcase from Surya Wood Works GitHub gallery"
+            alt="Bedroom wardrobe showcase from Surya Wood Works gallery"
           />
           <div class="card-body">
             <span class="tag">Bedroom</span>
@@ -1019,6 +1025,7 @@
           <button class="filter-btn" type="button" data-gallery-cat="kitchen" aria-pressed="false">Kitchen</button>
           <button class="filter-btn" type="button" data-gallery-cat="living-room" aria-pressed="false">Living Room</button>
           <button class="filter-btn" type="button" data-gallery-cat="bedroom" aria-pressed="false">Bedroom</button>
+          <span class="modal-status" id="galleryStatus">Loading from GitHub…</span>
         </div>
         <div class="modal-grid" id="modalGalleryGrid"></div>
       </div>
@@ -1222,22 +1229,82 @@
 
   <footer>
     <span>Surya Wood Works &amp; Interior Designs</span>
-    <span>Static showcase template · GitHub repo gallery</span>
+    <span>Static showcase template · GitHub Contents API gallery</span>
   </footer>
 
   <script>
     (function () {
       const WHATSAPP_NUMBER = '919629530269';
-
-      // Update these paths to match the images committed in your GitHub repository
-      const GITHUB_GALLERY = [
-        { category: 'kitchen', label: 'Kitchen 1', src: './assets/kitchen-common.jpg' },
-        { category: 'kitchen', label: 'Kitchen 2', src: './assets/kitchen-2.jpg' },
-        { category: 'living-room', label: 'Living Room 1', src: './assets/living-common.jpg' },
-        { category: 'living-room', label: 'Living Room 2', src: './assets/living-2.jpg' },
-        { category: 'bedroom', label: 'Bedroom 1', src: './assets/bedroom-common.jpg' },
-        { category: 'bedroom', label: 'Bedroom 2', src: './assets/bedroom-2.jpg' }
+      const GITHUB_OWNER = 'Suryamforutome2';
+      const GITHUB_REPO = 'surya-wood-works-site';
+      const GITHUB_BRANCH = 'main';
+      const GITHUB_FOLDERS = [
+        { path: 'assets', defaultCategory: 'all' },
+        { path: 'assets/kitchen', defaultCategory: 'kitchen' },
+        { path: 'assets/living-room', defaultCategory: 'living-room' },
+        { path: 'assets/bedroom', defaultCategory: 'bedroom' }
       ];
+
+      const FALLBACK_GALLERY = [
+        { category: 'kitchen', label: 'Kitchen Setup', src: './assets/kitchen-common.jpg' },
+        { category: 'living-room', label: 'Living Room Setup', src: './assets/living-common.jpg' },
+        { category: 'bedroom', label: 'Bedroom Setup', src: './assets/bedroom-common.jpg' }
+      ];
+
+      let GITHUB_GALLERY = [...FALLBACK_GALLERY];
+      let galleryLoaded = false;
+
+      function inferCategory(filePath, defaultCategory) {
+        const lower = filePath.toLowerCase();
+        if (lower.includes('kitchen')) return 'kitchen';
+        if (lower.includes('living') || lower.includes('partition') || lower.includes('pooja')) return 'living-room';
+        if (lower.includes('bedroom') || lower.includes('wardrobe') || lower.includes('loft')) return 'bedroom';
+        return defaultCategory === 'all' ? 'all' : defaultCategory;
+      }
+
+      function isImageFile(name) {
+        return /\.(png|jpe?g|webp|gif|avif)$/i.test(name);
+      }
+
+      async function fetchGitHubGallery() {
+        const statusEl = document.getElementById('galleryStatus');
+        if (statusEl) statusEl.textContent = 'Fetching from GitHub…';
+
+        const collected = [];
+        const seenUrls = new Set();
+
+        for (const folder of GITHUB_FOLDERS) {
+          const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${folder.path}?ref=${GITHUB_BRANCH}`;
+          try {
+            const res = await fetch(apiUrl, { headers: { Accept: 'application/vnd.github+json' } });
+            if (!res.ok) continue;
+            const entries = await res.json();
+            if (!Array.isArray(entries)) continue;
+
+            for (const entry of entries) {
+              if (entry.type !== 'file' || !isImageFile(entry.name)) continue;
+              const src = entry.download_url || `./${entry.path}`;
+              if (seenUrls.has(src)) continue;
+              seenUrls.add(src);
+              collected.push({
+                category: inferCategory(entry.path, folder.defaultCategory),
+                label: entry.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '),
+                src
+              });
+            }
+          } catch (_) {
+            // Ignore missing subfolders or rate limits and fall back below
+          }
+        }
+
+        if (collected.length > 0) {
+          GITHUB_GALLERY = collected;
+          galleryLoaded = true;
+          if (statusEl) statusEl.textContent = `${collected.length} photo(s) loaded from GitHub`;
+        } else if (statusEl) {
+          statusEl.textContent = 'Showing fallback paths (add images under assets/ in GitHub)';
+        }
+      }
 
       const buttons = document.querySelectorAll('.filter-btn[data-filter]');
       const cards = document.querySelectorAll('#finishGrid .card');
@@ -1268,11 +1335,18 @@
       const closeGalleryBtn = document.getElementById('closeGalleryBtn');
       const modalGrid = document.getElementById('modalGalleryGrid');
       const galleryTabs = document.querySelectorAll('[data-gallery-cat]');
+      let activeGalleryCat = 'all';
 
       function renderGallery(category) {
+        activeGalleryCat = category;
         const items = category === 'all'
           ? GITHUB_GALLERY
-          : GITHUB_GALLERY.filter((item) => item.category === category);
+          : GITHUB_GALLERY.filter((item) => item.category === category || item.category === 'all');
+
+        if (items.length === 0) {
+          modalGrid.innerHTML = `<p style="color: var(--ink-muted);">No images found for "${category}" yet.</p>`;
+          return;
+        }
 
         modalGrid.innerHTML = items.map((item) => `
           <div class="modal-tile">
@@ -1285,13 +1359,17 @@
         `).join('');
       }
 
-      openGalleryBtn.addEventListener('click', () => {
+      openGalleryBtn.addEventListener('click', async () => {
         galleryTabs.forEach((tab) => {
           tab.setAttribute('aria-pressed', String(tab.dataset.galleryCat === 'all'));
         });
         renderGallery('all');
         if (typeof galleryModal.showModal === 'function') {
           galleryModal.showModal();
+        }
+        if (!galleryLoaded) {
+          await fetchGitHubGallery();
+          renderGallery(activeGalleryCat);
         }
       });
 
