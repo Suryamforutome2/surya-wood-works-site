@@ -305,10 +305,34 @@
       color: var(--sand);
     }
 
+    .filter-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
     .filter-count {
       font-size: 0.86rem;
       color: var(--ink-muted);
       font-weight: 500;
+    }
+
+    .gallery-btn {
+      appearance: none;
+      border: none;
+      background: var(--terracotta);
+      color: var(--white);
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .gallery-btn:hover {
+      background: var(--terracotta-dark);
     }
 
     /* Gallery Grid */
@@ -406,33 +430,6 @@
       flex-shrink: 0;
     }
 
-    .card-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 4px;
-    }
-
-    .photo-btn {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--sand-deep);
-      color: var(--espresso);
-      padding: 6px 12px;
-      border-radius: 4px;
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .photo-btn:hover {
-      border-color: var(--terracotta);
-      color: var(--terracotta);
-      background: var(--white);
-    }
-
     .finish-meta {
       margin-top: auto;
       padding-top: 10px;
@@ -448,6 +445,98 @@
       color: var(--terracotta-dark);
       font-weight: 500;
       min-height: 1.4em;
+    }
+
+    /* GitHub Gallery Modal */
+    dialog.gallery-modal {
+      margin: auto;
+      width: min(920px, calc(100vw - 32px));
+      max-height: calc(100vh - 32px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--sand);
+      color: var(--espresso);
+      padding: 0;
+      box-shadow: 0 24px 60px rgba(46, 40, 36, 0.28);
+    }
+
+    dialog.gallery-modal::backdrop {
+      background: rgba(46, 40, 36, 0.62);
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--white);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .modal-head h3 {
+      font-family: 'Noto Serif', Georgia, serif;
+      font-size: 1.2rem;
+    }
+
+    .modal-close {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--sand);
+      color: var(--espresso);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 24px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .modal-tile {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-tile img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+    }
+
+    .modal-tile-meta {
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     /* Materials & Planning */
@@ -824,8 +913,8 @@
           <h2>Modular Kitchen, Living Room &amp; Bedroom Finishes</h2>
         </div>
         <p>
-          Filter sample layouts by room, assign a custom photo to any card manually, or click a hex
-          swatch to copy its code.
+          Filter sample layouts by room, click any hex swatch to copy its code, or open the GitHub
+          gallery to browse stored project photos.
         </p>
       </div>
 
@@ -836,22 +925,23 @@
           <button class="filter-btn" type="button" data-filter="living-room" aria-pressed="false">Living Room</button>
           <button class="filter-btn" type="button" data-filter="bedroom" aria-pressed="false">Bedroom</button>
         </div>
-        <span class="filter-count" id="filterCount">Showing 6 of 6 finishes</span>
+        <div class="filter-right">
+          <span class="filter-count" id="filterCount">Showing 3 of 3 spaces</span>
+          <button class="gallery-btn" type="button" id="openGalleryBtn">View Gallery</button>
+        </div>
       </div>
-
-      <input type="file" id="manualPhotoInput" accept="image/*" hidden />
 
       <div class="grid-3" id="finishGrid">
         <article class="card" data-room="kitchen">
           <img
-            src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1000&q=80"
-            alt="Modern modular kitchen with matte cabinetry and warm countertop lighting"
+            src="./assets/kitchen-common.jpg"
+            alt="Modular kitchen showcase from Surya Wood Works GitHub gallery"
           />
           <div class="card-body">
             <span class="tag">Kitchen</span>
-            <h3>Concealed-Handle L &amp; U Layouts</h3>
+            <h3>Modular Kitchen Setup</h3>
             <p>
-              Moisture-resistant WPC and PVC shutters, soft-close drawers, tall pantry units, and
+              Moisture-resistant WPC and PVC cabinetry, soft-close drawers, tall pantry units, and
               heat-safe hob zones tailored for compact and open kitchens.
             </p>
             <div class="swatch-row" aria-label="Kitchen finish hex swatches">
@@ -862,157 +952,77 @@
                 <span class="swatch-dot" style="background:#2E2824;"></span>#2E2824
               </button>
             </div>
-            <div class="card-actions">
-              <button class="photo-btn" type="button" data-action="upload">Add Kitchen Photo</button>
-              <button class="photo-btn" type="button" data-action="url">Set Photo URL</button>
-            </div>
             <div class="finish-meta">Finish: Matte WPC + Warm Sand Quartz</div>
-          </div>
-        </article>
-
-        <article class="card" data-room="kitchen">
-          <img
-            src="https://images.unsplash.com/photo-1565538810643-b5bdb714032a?auto=format&fit=crop&w=1000&q=80"
-            alt="Two-tone kitchen cabinetry with dark base units and light upper storage"
-          />
-          <div class="card-body">
-            <span class="tag">Kitchen</span>
-            <h3>Two-Tone Wet &amp; Dry Zone Cabinetry</h3>
-            <p>
-              Paired dark lower carcasses with easy-wipe acrylic or PVC upper shutters, copper-tone
-              profile pulls, and granite splashback ledges.
-            </p>
-            <div class="swatch-row" aria-label="Two-tone kitchen hex swatches">
-              <button class="swatch-btn" type="button" data-hex="#2E2824" data-label="Espresso Charcoal">
-                <span class="swatch-dot" style="background:#2E2824;"></span>#2E2824
-              </button>
-              <button class="swatch-btn" type="button" data-hex="#A85A48" data-label="Terracotta Clay">
-                <span class="swatch-dot" style="background:#A85A48;"></span>#A85A48
-              </button>
-            </div>
-            <div class="card-actions">
-              <button class="photo-btn" type="button" data-action="upload">Add Kitchen Photo</button>
-              <button class="photo-btn" type="button" data-action="url">Set Photo URL</button>
-            </div>
-            <div class="finish-meta">Finish: Espresso Charcoal + Gloss PVC</div>
           </div>
         </article>
 
         <article class="card" data-room="living-room">
           <img
-            src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=80"
-            alt="Sunlit living room with fluted wood wall paneling and low media console"
+            src="./assets/living-common.jpg"
+            alt="Living room joinery showcase from Surya Wood Works GitHub gallery"
           />
           <div class="card-body">
             <span class="tag">Living Room</span>
-            <h3>Fluted Panels, Partitions &amp; Pooja Units</h3>
+            <h3>Living Room &amp; Partition Setup</h3>
             <p>
-              Slat dividers, floating TV consoles, and carved jali pooja cabinetry that zone open
-              hallways while keeping natural daylight flowing.
+              Fluted wood paneling, slat dividers, floating TV consoles, and carved jali pooja units
+              that zone open hallways while keeping daylight flowing.
             </p>
-            <div class="swatch-row" aria-label="Living room partition hex swatches">
+            <div class="swatch-row" aria-label="Living room finish hex swatches">
               <button class="swatch-btn" type="button" data-hex="#A85A48" data-label="Terracotta Clay">
                 <span class="swatch-dot" style="background:#A85A48;"></span>#A85A48
               </button>
               <button class="swatch-btn" type="button" data-hex="#8C6239" data-label="Teak Grain">
                 <span class="swatch-dot" style="background:#8C6239;"></span>#8C6239
               </button>
-            </div>
-            <div class="card-actions">
-              <button class="photo-btn" type="button" data-action="upload">Add Living Photo</button>
-              <button class="photo-btn" type="button" data-action="url">Set Photo URL</button>
             </div>
             <div class="finish-meta">Finish: Teak Flutes + Terracotta Accents</div>
           </div>
         </article>
 
-        <article class="card" data-room="living-room">
+        <article class="card" data-room="bedroom">
           <img
-            src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80"
-            alt="Open living space with timber beams, recessed lighting, and neutral seating"
+            src="./assets/bedroom-common.jpg"
+            alt="Bedroom wardrobe showcase from Surya Wood Works GitHub gallery"
           />
           <div class="card-body">
-            <span class="tag">Living Room</span>
-            <h3>Cove Ceiling &amp; Display Niches</h3>
+            <span class="tag">Bedroom</span>
+            <h3>Bedroom Wardrobe &amp; Loft Setup</h3>
             <p>
-              Recessed warm lighting paired with open display shelving and concealed cable routing for
-              clutter-free family lounges.
+              Floor-to-ceiling wardrobes, integrated loft storage, dressing mirrors, and coordinated
+              laminate finishes that maximize every square foot.
             </p>
-            <div class="swatch-row" aria-label="Living room cove hex swatches">
-              <button class="swatch-btn" type="button" data-hex="#F3EEE8" data-label="Warm Sand">
-                <span class="swatch-dot" style="background:#F3EEE8;"></span>#F3EEE8
+            <div class="swatch-row" aria-label="Bedroom finish hex swatches">
+              <button class="swatch-btn" type="button" data-hex="#EAE2D7" data-label="Suede Sand">
+                <span class="swatch-dot" style="background:#EAE2D7;"></span>#EAE2D7
               </button>
               <button class="swatch-btn" type="button" data-hex="#6E4E37" data-label="Walnut Trim">
                 <span class="swatch-dot" style="background:#6E4E37;"></span>#6E4E37
               </button>
             </div>
-            <div class="card-actions">
-              <button class="photo-btn" type="button" data-action="upload">Add Living Photo</button>
-              <button class="photo-btn" type="button" data-action="url">Set Photo URL</button>
-            </div>
-            <div class="finish-meta">Finish: Warm Sand Plaster + Walnut Trim</div>
-          </div>
-        </article>
-
-        <article class="card" data-room="bedroom">
-          <img
-            src="https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1000&q=80"
-            alt="Calm bedroom interior with floor-to-ceiling wardrobe and warm wood headboard"
-          />
-          <div class="card-body">
-            <span class="tag">Bedroom</span>
-            <h3>Floor-to-Ceiling Wardrobes &amp; Lofts</h3>
-            <p>
-              Integrated loft storage, dressing mirrors, window seating niches, and coordinated
-              laminate finishes that maximize every square foot.
-            </p>
-            <div class="swatch-row" aria-label="Bedroom wardrobe hex swatches">
-              <button class="swatch-btn" type="button" data-hex="#EAE2D7" data-label="Suede Sand">
-                <span class="swatch-dot" style="background:#EAE2D7;"></span>#EAE2D7
-              </button>
-              <button class="swatch-btn" type="button" data-hex="#8C6239" data-label="Teak Grain">
-                <span class="swatch-dot" style="background:#8C6239;"></span>#8C6239
-              </button>
-            </div>
-            <div class="card-actions">
-              <button class="photo-btn" type="button" data-action="upload">Add Bedroom Photo</button>
-              <button class="photo-btn" type="button" data-action="url">Set Photo URL</button>
-            </div>
-            <div class="finish-meta">Finish: Suede Laminate + Wood Grain</div>
-          </div>
-        </article>
-
-        <article class="card" data-room="bedroom">
-          <img
-            src="https://images.unsplash.com/photo-1615873968403-89e068629265?auto=format&fit=crop&w=1000&q=80"
-            alt="Minimal bedroom with paneled headboard wall and floating nightstands"
-          />
-          <div class="card-body">
-            <span class="tag">Bedroom</span>
-            <h3>Paneled Headboards &amp; Study Nooks</h3>
-            <p>
-              Compact built-in desks, floating bedside ledges, and full-height sliding or hinged
-              shutters designed for quiet daily routines.
-            </p>
-            <div class="swatch-row" aria-label="Bedroom headboard hex swatches">
-              <button class="swatch-btn" type="button" data-hex="#A85A48" data-label="Terracotta Clay">
-                <span class="swatch-dot" style="background:#A85A48;"></span>#A85A48
-              </button>
-              <button class="swatch-btn" type="button" data-hex="#2E2824" data-label="Espresso Charcoal">
-                <span class="swatch-dot" style="background:#2E2824;"></span>#2E2824
-              </button>
-            </div>
-            <div class="card-actions">
-              <button class="photo-btn" type="button" data-action="upload">Add Bedroom Photo</button>
-              <button class="photo-btn" type="button" data-action="url">Set Photo URL</button>
-            </div>
-            <div class="finish-meta">Finish: Clay Linen + Matte Charcoal</div>
+            <div class="finish-meta">Finish: Suede Laminate + Walnut Trim</div>
           </div>
         </article>
       </div>
 
       <p class="swatch-toast" id="swatchToast" role="status" aria-live="polite"></p>
     </section>
+
+    <dialog class="gallery-modal" id="galleryModal" aria-labelledby="galleryModalTitle">
+      <div class="modal-head">
+        <h3 id="galleryModalTitle">GitHub Project Gallery</h3>
+        <button class="modal-close" type="button" id="closeGalleryBtn">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-tabs" role="tablist" aria-label="Gallery categories">
+          <button class="filter-btn" type="button" data-gallery-cat="all" aria-pressed="true">All Photos</button>
+          <button class="filter-btn" type="button" data-gallery-cat="kitchen" aria-pressed="false">Kitchen</button>
+          <button class="filter-btn" type="button" data-gallery-cat="living-room" aria-pressed="false">Living Room</button>
+          <button class="filter-btn" type="button" data-gallery-cat="bedroom" aria-pressed="false">Bedroom</button>
+        </div>
+        <div class="modal-grid" id="modalGalleryGrid"></div>
+      </div>
+    </dialog>
 
     <section id="materials">
       <div class="section-head">
@@ -1186,7 +1196,7 @@
             <li><strong>WhatsApp Target:</strong> +91 9629530269</li>
             <li><strong>Budget Range:</strong> <span id="selectedBudgetLabel">Flexible</span></li>
             <li><strong>Selected Swatch:</strong> <span id="selectedSwatchLabel">None yet</span></li>
-            <li><strong>Email Backup:</strong>woodworkssurya@gmail.com</li>
+            <li><strong>Email Backup:</strong> surya.woodworks@gmail.com</li>
           </ul>
         </aside>
       </div>
@@ -1212,14 +1222,24 @@
 
   <footer>
     <span>Surya Wood Works &amp; Interior Designs</span>
-    <span>Static showcase template · Replace sample room photos as needed</span>
+    <span>Static showcase template · GitHub repo gallery</span>
   </footer>
 
   <script>
     (function () {
       const WHATSAPP_NUMBER = '919629530269';
 
-      const buttons = document.querySelectorAll('.filter-btn');
+      // Update these paths to match the images committed in your GitHub repository
+      const GITHUB_GALLERY = [
+        { category: 'kitchen', label: 'Kitchen 1', src: './assets/kitchen-common.jpg' },
+        { category: 'kitchen', label: 'Kitchen 2', src: './assets/kitchen-2.jpg' },
+        { category: 'living-room', label: 'Living Room 1', src: './assets/living-common.jpg' },
+        { category: 'living-room', label: 'Living Room 2', src: './assets/living-2.jpg' },
+        { category: 'bedroom', label: 'Bedroom 1', src: './assets/bedroom-common.jpg' },
+        { category: 'bedroom', label: 'Bedroom 2', src: './assets/bedroom-2.jpg' }
+      ];
+
+      const buttons = document.querySelectorAll('.filter-btn[data-filter]');
       const cards = document.querySelectorAll('#finishGrid .card');
       const countEl = document.getElementById('filterCount');
       const total = cards.length;
@@ -1239,44 +1259,50 @@
             if (match) visible += 1;
           });
 
-          countEl.textContent = `Showing ${visible} of ${total} finishes`;
+          countEl.textContent = `Showing ${visible} of ${total} spaces`;
         });
       });
 
-      const manualPhotoInput = document.getElementById('manualPhotoInput');
-      const swatchToast = document.getElementById('swatchToast');
-      let pendingCardImg = null;
-      let pendingCategory = '';
+      const galleryModal = document.getElementById('galleryModal');
+      const openGalleryBtn = document.getElementById('openGalleryBtn');
+      const closeGalleryBtn = document.getElementById('closeGalleryBtn');
+      const modalGrid = document.getElementById('modalGalleryGrid');
+      const galleryTabs = document.querySelectorAll('[data-gallery-cat]');
 
-      document.querySelectorAll('.photo-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const card = btn.closest('.card');
-          const img = card.querySelector('img');
-          const category = card.dataset.room;
-          const action = btn.dataset.action;
+      function renderGallery(category) {
+        const items = category === 'all'
+          ? GITHUB_GALLERY
+          : GITHUB_GALLERY.filter((item) => item.category === category);
 
-          if (action === 'upload') {
-            pendingCardImg = img;
-            pendingCategory = category;
-            manualPhotoInput.value = '';
-            manualPhotoInput.click();
-          } else if (action === 'url') {
-            const entered = window.prompt(`Enter image URL or relative path for ${category}:`);
-            if (entered && entered.trim()) {
-              img.src = entered.trim();
-              swatchToast.textContent = `Updated ${category} card photo.`;
-            }
-          }
+        modalGrid.innerHTML = items.map((item) => `
+          <div class="modal-tile">
+            <img src="${item.src}" alt="${item.label}" loading="lazy" />
+            <div class="modal-tile-meta">
+              <span>${item.label}</span>
+              <span>${item.category}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      openGalleryBtn.addEventListener('click', () => {
+        galleryTabs.forEach((tab) => {
+          tab.setAttribute('aria-pressed', String(tab.dataset.galleryCat === 'all'));
         });
+        renderGallery('all');
+        if (typeof galleryModal.showModal === 'function') {
+          galleryModal.showModal();
+        }
       });
 
-      manualPhotoInput.addEventListener('change', () => {
-        const file = manualPhotoInput.files && manualPhotoInput.files[0];
-        if (!file || !pendingCardImg) return;
-        const objectUrl = URL.createObjectURL(file);
-        pendingCardImg.src = objectUrl;
-        swatchToast.textContent = `Previewing "${file.name}" in ${pendingCategory} (save to GitHub assets/ to make permanent).`;
-        pendingCardImg = null;
+      closeGalleryBtn.addEventListener('click', () => galleryModal.close());
+
+      galleryTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const cat = tab.dataset.galleryCat;
+          galleryTabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
+          renderGallery(cat);
+        });
       });
 
       const compareButtons = document.querySelectorAll('.compare-btn');
@@ -1317,6 +1343,7 @@
       const copyMessageBtn = document.getElementById('copyMessageBtn');
       const statusEl = document.getElementById('quoteStatus');
       const swatchButtons = document.querySelectorAll('.swatch-btn');
+      const swatchToast = document.getElementById('swatchToast');
       const selectedSwatchLabel = document.getElementById('selectedSwatchLabel');
 
       let activeSwatch = null;
